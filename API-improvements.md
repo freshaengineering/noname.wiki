@@ -5,6 +5,7 @@
 - `sessionPreconditioner` / `sessionPostconditioner` must be included in the configuration, thus creating coupling between ORM and API layers
 - `raw` adapter does not work in an intuitive way
 - there's no way of specifying required / optional parameters (path / query)
+- coalescing multiple identical requests
 
 ## Solutions
 
@@ -34,9 +35,32 @@ export type <ThisModuleName>API = {
 };
 ```
 
+
 ### `makeUrl` does not handle `:args` inside URL
 
 `makeUrl` needs to be extended (for each operation template). New implementations should analyse the `url` option, and extract any placeholder parameters to an array/set. At the moment of call, it should replace every occurrences of found parameters with values. The `id` parameter should be treated separately (because it's either the first parameter, or an attribute of the `args` parameter bag.
 
 This logic should be placed inside `src/operations.ts`.
 
+
+### `sessionPreconditioner` / `sessionPostconditioner` must be included in the configuration, thus creating coupling between ORM and API layers
+
+Need to decouple API and ORM layers by replacing `session{Pre|Post}conditioner` with evens (use `EventEmitter`). I.e. actions should emit those events, and application code should register event handlers.
+
+In the future, it can be improved even more, by automatically registering event handlers for certain actions, based on OpenAPI/AsyncAPI schemas.
+
+### `raw` adapter does not work in an intuitive way
+
+This is another coupling point between ORM and API that needs to be refactored. Adapters should have the following signature.
+
+```ts
+type AdapterFunc = (response: Response) => void;
+```
+
+and be called inside `actionFunc` in the following way
+
+```ts
+if (shouldUpdateStore) {
+  requestSucceeded(response.body, operation, params);
+}
+```
