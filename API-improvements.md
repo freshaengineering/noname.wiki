@@ -6,6 +6,7 @@
 - `raw` adapter does not work in an intuitive way
 - there's no way of specifying required / optional parameters (path / query)
 - coalescing multiple identical requests
+- snakeCase camelCase and kebabCase compatibility
 
 ## Solutions
 
